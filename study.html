@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Study Support App</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #8360c3, #2ebf91);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.app {
+    width: 560px;
+    background: #fdfcff;
+    border-radius: 28px;
+    padding: 25px 30px 30px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+}
+
+/* NAV */
+.nav {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+}
+
+.nav button {
+    background: none;
+    border: none;
+    font-size: 14px;
+    padding: 8px 14px;
+    cursor: pointer;
+    border-radius: 12px;
+    color: #4b3f72;
+}
+
+.nav button.active {
+    background: #ede9ff;
+    font-weight: 600;
+}
+
+/* PAGES */
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+h1 {
+    text-align: center;
+    color: #4b3f72;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #6b6b6b;
+    margin-bottom: 25px;
+}
+
+label {
+    font-size: 14px;
+    margin-top: 15px;
+    display: block;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+button.main-btn {
+    width: 100%;
+    margin-top: 25px;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    background: linear-gradient(to right, #ff758c, #ff7eb3);
+    color: white;
+}
+
+.response {
+    margin-top: 25px;
+    background: #f3f0ff;
+    padding: 20px;
+    border-radius: 18px;
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+/* TIMER */
+.timer {
+    font-size: 42px;
+    text-align: center;
+    margin: 30px 0;
+    color: #4b3f72;
+}
+
+.timer-controls {
+    display: flex;
+    justify-content: space-around;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- NAV -->
+    <div class="nav">
+        <button class="active" onclick="showPage('home', this)">Home</button>
+        <button onclick="showPage('study', this)">Study Support</button>
+        <button onclick="showPage('focus', this)">Focus Timer</button>
+    </div>
+
+    <!-- HOME -->
+    <div id="home" class="page active">
+        <h1>🌸 Welcome</h1>
+        <div class="subtitle">
+            This app is here to support students emotionally and academically.
+        </div>
+
+        <div class="response">
+            Studying can feel overwhelming, especially when you don’t know where to start.
+            This application helps you plan your study time calmly, break tasks into manageable
+            parts, and focus without pressure. You are not lazy. You are human.
+        </div>
+    </div>
+
+    <!-- STUDY SUPPORT (UNCHANGED CORE IDEA) -->
+    <div id="study" class="page">
+        <h1>🌷 Study Support</h1>
+        <div class="subtitle">
+            You don’t have to figure everything out alone.
+        </div>
+
+        <label>What subject are you studying?</label>
+        <input type="text" id="subject" placeholder="eg: DSA, Math, OS">
+
+        <label>Start Time</label>
+        <input type="time" id="start">
+
+        <label>End Time</label>
+        <input type="time" id="end">
+
+        <button class="main-btn" onclick="support()">Help Me Plan</button>
+
+        <div class="response" id="output">
+            Tell me what you’re studying and your time window. I’ll sit with you and plan it calmly.
+        </div>
+    </div>
+
+    <!-- FOCUS TIMER -->
+    <div id="focus" class="page">
+        <h1>⏱️ Focus Timer</h1>
+        <div class="subtitle">
+            One small session. No pressure.
+        </div>
+
+        <div class="timer" id="timer">25:00</div>
+
+        <div class="timer-controls">
+            <button class="main-btn" onclick="startTimer()">Start</button>
+            <button class="main-btn" onclick="resetTimer()">Reset</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* NAV */
+function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+}
+
+/* STUDY SUPPORT */
+function support() {
+    let subject = document.getElementById("subject").value;
+    let start = document.getElementById("start").value;
+    let end = document.getElementById("end").value;
+
+    if (!subject || !start || !end) {
+        document.getElementById("output").innerText =
+            "It’s okay. Just fill everything once more so I can help you properly.";
+        return;
+    }
+
+    let startH = parseInt(start.split(":")[0]);
+    let endH = parseInt(end.split(":")[0]);
+    let total = (endH - startH) * 60;
+    let part = Math.floor(total / 3);
+
+    let text =
+        "First, breathe. Feeling overwhelmed doesn’t mean you’re failing.\n\n" +
+        "From " + start + " to " + end + ", here’s a gentle plan for " + subject + ":\n\n" +
+        "• " + start + " – " + addMinutes(start, part) + ": Revise core concepts.\n\n" +
+        "• " + addMinutes(start, part) + " – " + addMinutes(start, part*2) + ": Practice calmly.\n\n" +
+        "• " + addMinutes(start, part*2) + " – " + end + ": Review and slow down.\n\n" +
+        "You are doing enough by starting.";
+
+    document.getElementById("output").innerText = text;
+}
+
+/* TIMER */
+let time = 1500;
+let interval;
+
+function startTimer() {
+    if (interval) return;
+    interval = setInterval(() => {
+        if (time <= 0) {
+            clearInterval(interval);
+            interval = null;
+            return;
+        }
+        time--;
+        display();
+    }, 1000);
+}
+
+function resetTimer() {
+    clearInterval(interval);
+    interval = null;
+    time = 1500;
+    display();
+}
+
+function display() {
+    let m = Math.floor(time / 60);
+    let s = time % 60;
+    document.getElementById("timer").innerText =
+        String(m).padStart(2,'0') + ":" + String(s).padStart(2,'0');
+}
+
+function addMinutes(time, mins) {
+    let h = parseInt(time.split(":")[0]);
+    let m = parseInt(time.split(":")[1]) + mins;
+    h += Math.floor(m / 60);
+    m %= 60;
+    return String(h).padStart(2,'0') + ":" + String(m).padStart(2,'0');
+}
+</script>
+
+</body>
+</html>
